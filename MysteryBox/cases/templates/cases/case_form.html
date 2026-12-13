@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Create a mystery · MysteryBox{% endblock %}
+{% block content %}
+<div class="form-page">
+  <a class="back-link" href="{% url 'home' %}">← Back to explore</a>
+  <p class="eyebrow">BECOME A CASE CREATOR</p>
+  <h1>Create a mystery</h1>
+  <p class="muted">Write a fictional case, add clues, and challenge the community.</p>
+  <form method="post" class="panel stack-form">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="form-warning">Creator tip: don't put the solution in the story or clues. The answer and explanation are kept separate from the public case page.</div>
+    <button class="btn btn-primary" type="submit">Publish mystery</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in · MysteryBox{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>Enter the mystery.</h1>
+  <p class="muted">Log in to reveal clues and share your theories.</p>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary full" type="submit">Log in</button>
+  </form>
+  <p class="form-note">New here? <a href="{% url 'register' %}">Create an account</a></p>
+</section>
+{% endblock %}

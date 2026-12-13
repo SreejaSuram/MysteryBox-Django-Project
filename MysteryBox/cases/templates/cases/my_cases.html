@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}My cases · MysteryBox{% endblock %}
+{% block content %}
+<div class="section-heading"><div><p class="eyebrow">YOUR CREATIONS</p><h1>My mysteries</h1><p class="muted">Cases you've published to the community.</p></div><a class="btn btn-primary" href="{% url 'case_create' %}">＋ Create a case</a></div>
+<div class="case-grid">
+  {% for case in cases %}
+    <article class="case-card"><div class="card-top"><span class="category-tag">{{ case.category }}</span><span class="difficulty {{ case.difficulty }}">{{ case.get_difficulty_display }}</span></div><div class="case-symbol">✧</div><h3><a href="{{ case.get_absolute_url }}">{{ case.title }}</a></h3><p>{{ case.summary }}</p><div class="card-meta"><span>{{ case.get_status_display }}</span><span>{{ case.created_at|date:"M d, Y" }}</span></div><a class="card-link" href="{{ case.get_absolute_url }}">View case →</a></article>
+  {% empty %}
+    <div class="empty-state"><h3>You haven't created a mystery yet.</h3><p>Write your first fictional case and invite the community to solve it.</p><a class="btn btn-primary" href="{% url 'case_create' %}">Create your first case</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

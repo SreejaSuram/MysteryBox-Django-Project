@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ case.title }} · MysteryBox{% endblock %}
+{% block content %}
+<div class="case-detail">
+  <a class="back-link" href="{% url 'home' %}">← Back to case library</a>
+  <div class="detail-header">
+    <div><span class="category-tag">{{ case.category }}</span><span class="difficulty {{ case.difficulty }}">{{ case.get_difficulty_display }}</span></div>
+    <p class="eyebrow">CASE FILE · {{ case.created_at|date:"M d, Y" }}</p>
+    <h1>{{ case.title }}</h1>
+    <p class="detail-summary">{{ case.summary }}</p>
+    <p class="byline">Created by <strong>{{ case.author.username }}</strong></p>
+  </div>
+
+  <div class="detail-layout">
+    <section class="main-column">
+      <article class="panel story-panel">
+        <p class="eyebrow">THE STORY</p>
+        <h2>What happened?</h2>
+        <div class="story-text">{{ case.story|linebreaks }}</div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">EVIDENCE BOARD</p><h2>Clues</h2></div><span class="count-pill">{{ revealed_count }}/{{ clues|length }} revealed</span></div>
+        <div class="clue-list">
+          {% for clue in clues %}
+            {% if clue in revealed_clues %}
+              <div class="clue-item"><span class="clue-number">{{ clue.number|stringformat:"02d" }}</span><p>{{ clue.text }}</p><span class="revealed-check">✓</span></div>
+            {% else %}
+              <div class="clue-item locked"><span class="clue-number">{{ clue.number|stringformat:"02d" }}</span><p>Clue hidden — reveal it to investigate.</p><span class="lock-symbol">⌑</span></div>
+            {% endif %}
+          {% empty %}
+            <p class="muted">No clues have been added to this case.</p>
+          {% endfor %}
+        </div>
+        {% if user.is_authenticated %}
+          {% if revealed_count < clues|length %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reveal_clue"><button class="btn btn-secondary" type="submit">Reveal next clue</button></form>
+          {% else %}<p class="success-note">All clues revealed. Time to connect the evidence.</p>{% endif %}
+        {% else %}<p class="form-note"><a href="{% url 'login' %}">Log in</a> to reveal clues and submit a theory.</p>{% endif %}
+      </article>
+
+      <article class="panel">
+        <p class="eyebrow">YOUR INVESTIGATION</p><h2>Submit your theory</h2>
+        {% if user.is_authenticated %}
+          <form method="post" class="stack-form">{% csrf_token %}<input type="hidden" name="action" value="submit_theory">
+            {% for field in theory_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+            <button class="btn btn-primary" type="submit">Submit theory</button>
+          </form>
+          {% if user_solved %}
+            <div class="solution-box"><p class="eyebrow">CASE SOLVED</p><h3>You uncovered the answer!</h3><p>{{ case.solution_explanation }}</p></div>
+          {% endif %}
+        {% else %}<p class="muted">Join the community to submit your theory.</p><a class="btn btn-primary" href="{% url 'register' %}">Create an account</a>{% endif %}
+      </article>
+
+      <article class="panel">
+        <p class="eyebrow">COMMUNITY DISCUSSION</p><h2>Investigator notes</h2>
+        {% if user.is_authenticated %}
+          <form method="post" class="stack-form comment-form">{% csrf_token %}<input type="hidden" name="action" value="add_comment">{{ comment_form.body }}<button class="btn btn-secondary" type="submit">Add comment</button></form>
+        {% else %}<p class="muted">Log in to join the discussion.</p>{% endif %}
+        <div class="comment-list">
+          {% for comment in case.comments.all %}
+            <div class="comment"><div class="avatar">{{ comment.user.username|first|upper }}</div><div><strong>{{ comment.user.username }}</strong><small>{{ comment.created_at|date:"M d, Y · H:i" }}</small><p>{{ comment.body|linebreaksbr }}</p></div></div>
+          {% empty %}<p class="muted">No notes yet. Start a thoughtful discussion.</p>{% endfor %}
+        </div>
+      </article>
+    </section>
+
+    <aside class="side-column">
+      <div class="panel progress-panel"><p class="eyebrow">CASE PROGRESS</p><div class="progress-number">{{ revealed_count }}<span>/ {{ clues|length }}</span></div><p class="muted">Clues discovered</p><div class="progress-track"><div style="width:{% widthratio revealed_count clues|length 100 %}%"></div></div><p class="small-muted">Reveal clues one by one and build your theory.</p></div>
+      <div class="panel"><p class="eyebrow">COMMUNITY THEORIES</p><h3>{{ theories|length }} submission{{ theories|length|pluralize }}</h3>
+        {% for theory in theories %}
+          <div class="theory-item"><strong>{{ theory.user.username }}</strong>{% if theory.is_correct %}<span class="correct-tag">Solved</span>{% endif %}<p>{{ theory.explanation|default:"Submitted an answer."|truncatechars:120 }}</p></div>
+        {% empty %}<p class="muted small-muted">Be the first to submit a theory.</p>{% endfor %}
+      </div>
+      <div class="tip-card"><span>✦</span><h3>Think like an investigator</h3><p>Separate facts from assumptions. A small detail can change the whole story.</p></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
